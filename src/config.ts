@@ -96,6 +96,16 @@ function readSettingsForUpdate(settingsPath: string): Record<string, unknown> {
 	}
 }
 
+/** The file a path points to; the path itself when it does not exist yet. */
+function resolveTarget(filePath: string): string {
+	try {
+		return fs.realpathSync(filePath);
+	} catch (err) {
+		if ((err as NodeJS.ErrnoException).code === "ENOENT") return filePath;
+		throw err;
+	}
+}
+
 /** Merge a patch into `title` in settings.json (undefined deletes a key), preserving all other settings. Returns the normalized config. */
 export function saveTitleConfig(patch: TitleConfigPatch, agentDir = getAgentDir()): TitleConfig {
 	const settingsPath = path.join(agentDir, "settings.json");
@@ -113,8 +123,12 @@ export function saveTitleConfig(patch: TitleConfigPatch, agentDir = getAgentDir(
 
 	root.title = title;
 
-	const tmpPath = `${settingsPath}.${process.pid}.tmp`;
-	fs.writeFileSync(tmpPath, `${JSON.stringify(root, null, 2)}\n`, "utf8");
-	fs.renameSync(tmpPath, settingsPath);
+	// Write through a symlink and keep the file's mode; a plain rename would replace both.
+	const target = resolveTarget(settingsPath);
+	const mode = fs.statSync(target, { throwIfNoEntry: false })?.mode;
+	const tmpPath = `${target}.${process.pid}.tmp`;
+	fs.writeFileSync(tmpPath, `${JSON.stringify(root, null, 2)}\n`, { encoding: "utf8", mode: mode === undefined ? undefined : mode & 0o777 });
+	if (mode !== undefined) fs.chmodSync(tmpPath, mode & 0o777); // the umask applies to the mode above
+	fs.renameSync(tmpPath, target);
 	return loadTitleConfig(agentDir);
 }

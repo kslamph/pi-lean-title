@@ -49,6 +49,28 @@ describe("loadTitleConfig / saveTitleConfig", () => {
 		assert.equal(loadTitleConfig(dir).afterPrompts, 3);
 	});
 
+	it("keeps the mode of an existing settings file", () => {
+		const dir = tmpAgentDir();
+		const file = path.join(dir, "settings.json");
+		fs.writeFileSync(file, "{}");
+		for (const mode of [0o600, 0o666]) {
+			fs.chmodSync(file, mode);
+			saveTitleConfig({ model: "p/m" }, dir);
+			assert.equal(fs.statSync(file).mode & 0o777, mode);
+		}
+	});
+
+	it("writes through a symlinked settings file", () => {
+		const dir = tmpAgentDir();
+		const target = path.join(tmpAgentDir(), "real.json");
+		const link = path.join(dir, "settings.json");
+		fs.writeFileSync(target, "{}");
+		fs.symlinkSync(target, link);
+		saveTitleConfig({ model: "p/m" }, dir);
+		assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+		assert.equal(JSON.parse(fs.readFileSync(target, "utf8")).title.model, "p/m");
+	});
+
 	it("deleting the model disables the feature", () => {
 		const dir = tmpAgentDir();
 		saveTitleConfig({ model: "p/m" }, dir);
