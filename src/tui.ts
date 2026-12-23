@@ -1,8 +1,8 @@
 import type { Model } from "@earendil-works/pi-ai";
 import { getSupportedThinkingLevels } from "@earendil-works/pi-ai";
-import type { ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
+import { getAgentDir, type ExtensionContext, type Theme } from "@earendil-works/pi-coding-agent";
 import { matchesKey, truncateToWidth, visibleWidth, type Component, type TUI } from "@earendil-works/pi-tui";
-import { AFTER_PROMPTS_MAX, AFTER_PROMPTS_MIN, getAgentDir, loadTitleConfig, saveTitleConfig } from "./config.ts";
+import { AFTER_PROMPTS_MAX, AFTER_PROMPTS_MIN, loadTitleConfig, saveTitleConfig } from "./config.ts";
 import { resolveTitleModel } from "./title.ts";
 import type { ThinkingLevel, TitleConfig } from "./types.ts";
 

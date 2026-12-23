@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
-import * as os from "node:os";
 import * as path from "node:path";
+import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import type { ThinkingLevel, TitleConfig, TitleConfigPatch } from "./types.ts";
 
 const VALID_THINKING = new Set<ThinkingLevel>(["off", "minimal", "low", "medium", "high", "xhigh", "max"]);
@@ -8,10 +8,6 @@ const VALID_THINKING = new Set<ThinkingLevel>(["off", "minimal", "low", "medium"
 export const AFTER_PROMPTS_DEFAULT = 3;
 export const AFTER_PROMPTS_MIN = 1;
 export const AFTER_PROMPTS_MAX = 10;
-
-export function getAgentDir(): string {
-	return process.env.PI_CODING_AGENT_DIR || path.join(os.homedir(), ".pi", "agent");
-}
 
 export function normalizeThinking(value: string | undefined): ThinkingLevel | undefined {
 	if (!value) return undefined;

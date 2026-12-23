@@ -26,6 +26,23 @@ describe("loadTitleConfig / saveTitleConfig", () => {
 		assert.equal(config.afterPrompts, 3);
 	});
 
+	it("expands ~ in PI_CODING_AGENT_DIR the way pi does", () => {
+		const home = tmpAgentDir();
+		fs.mkdirSync(path.join(home, "agent"));
+		fs.writeFileSync(path.join(home, "agent", "settings.json"), JSON.stringify({ title: { model: "p/tilde" } }));
+		const saved = { HOME: process.env.HOME, PI_CODING_AGENT_DIR: process.env.PI_CODING_AGENT_DIR };
+		process.env.HOME = home;
+		process.env.PI_CODING_AGENT_DIR = "~/agent";
+		try {
+			assert.equal(loadTitleConfig().model, "p/tilde");
+		} finally {
+			for (const [key, value] of Object.entries(saved)) {
+				if (value === undefined) delete process.env[key];
+				else process.env[key] = value;
+			}
+		}
+	});
+
 	it("round-trips a saved model and preserves unrelated settings", () => {
 		const dir = tmpAgentDir();
 		fs.writeFileSync(path.join(dir, "settings.json"), `${JSON.stringify({ theme: "keep-me" }, null, 2)}\n`);
