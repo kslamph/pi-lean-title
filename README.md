@@ -38,7 +38,7 @@ Or edit `~/.pi/agent/settings.json` directly:
 ```json
 {
   "title": {
-    "model": "cpa/muse-ember-1.1-free",
+    "model": "openai/gpt-4o-mini",
     "thinking": "off",
     "afterPrompts": 3
   }
@@ -55,8 +55,6 @@ Or edit `~/.pi/agent/settings.json` directly:
 ## Install
 
 ```sh
-pi install ~/piext/pi-title   # local path, loaded in place
-# or, once published:
 pi install npm:pi-lean-title
 ```
 
