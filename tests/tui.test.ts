@@ -44,6 +44,12 @@ describe("formatTitleSettingsRows", () => {
 		assert.match(rows[1]!.label, /Generate after: 3 user prompt\(s\)/);
 	});
 
+	it("surfaces a settings error in the model row", () => {
+		const rows = formatTitleSettingsRows({ afterPrompts: 3, enabled: false, settingsError: "settings.json is not valid JSON" });
+		assert.match(rows[0]!.label, /unreadable/);
+		assert.equal(rows[0]!.tip, "settings.json is not valid JSON");
+	});
+
 	it("shows the configured model", () => {
 		const rows = formatTitleSettingsRows({ model: "cpa/muse-ember-1.1-free", afterPrompts: 1, enabled: true });
 		assert.match(rows[0]!.label, /cpa\/muse-ember-1\.1-free/);

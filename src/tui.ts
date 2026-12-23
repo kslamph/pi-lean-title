@@ -164,8 +164,10 @@ export function formatTitleSettingsRows(config: TitleConfig): TitleSettingsRow[]
 	return [
 		{
 			id: "model",
-			label: `Title model: ${config.model ?? "(off — no model configured)"}${config.model && !config.enabled ? " (disabled)" : ""}`,
-			tip: "Small LLM call that names the session/tab. No model = feature off.",
+			label: config.settingsError
+				? "Title model: (settings.json unreadable)"
+				: `Title model: ${config.model ?? "(off — no model configured)"}${config.model && !config.enabled ? " (disabled)" : ""}`,
+			tip: config.settingsError ?? "Small LLM call that names the session/tab. No model = feature off.",
 		},
 		{
 			id: "after",

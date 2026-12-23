@@ -17,22 +17,27 @@ function setup(title: Record<string, unknown>, reply: () => Promise<Reply>, hasU
 	process.env.PI_CODING_AGENT_DIR = dir;
 
 	const state = { name: undefined as string | undefined, calls: 0 };
+	const notices: string[] = [];
 	let settled: (event: unknown, ctx: unknown) => Promise<void>;
-	extension({
+	let command: (args: string, ctx: unknown) => Promise<void>;
+	const pi = {
 		on: (_event: string, handler: typeof settled) => {
 			settled = handler;
 		},
-		registerCommand: () => {},
+		registerCommand: (_name: string, options: { handler: typeof command }) => {
+			command = options.handler;
+		},
 		getSessionName: () => state.name,
 		setSessionName: (name: string) => {
 			state.name = name;
 		},
-	} as never);
+	} as never;
+	extension(pi);
 
 	const model = { provider: "p", id: "m", maxTokens: 8192 };
 	const ctx = {
 		hasUI,
-		ui: { notify: () => {} },
+		ui: { notify: (message: string) => notices.push(message) },
 		sessionManager: {
 			getSessionId: () => "s1",
 			getBranch: () => [{ type: "message", message: { role: "user", content: "fix it" } }],
@@ -46,7 +51,14 @@ function setup(title: Record<string, unknown>, reply: () => Promise<Reply>, hasU
 			},
 		},
 	};
-	return { state, settle: () => settled({}, ctx) };
+	return {
+		dir,
+		state,
+		notices,
+		settle: () => settled({}, ctx),
+		now: () => command("now", ctx),
+		reload: () => extension(pi),
+	};
 }
 
 const config = { model: "p/m", afterPrompts: 1 };
@@ -76,6 +88,19 @@ describe("agent_settled auto title", () => {
 		await settle();
 		await settle();
 		assert.equal(state.calls, 2);
+	});
+
+	it("warns about broken settings once per process, and again for /title now", async () => {
+		const { dir, notices, settle, now, reload } = setup(config, async () => ok, false);
+		fs.writeFileSync(path.join(dir, "settings.json"), '{"title":{},}');
+		await settle();
+		await settle();
+		reload();
+		await settle();
+		assert.equal(notices.length, 1);
+		assert.match(notices[0]!, /is not valid JSON/);
+		await now();
+		assert.equal(notices.length, 2);
 	});
 
 	it("makes no call when disabled", async () => {

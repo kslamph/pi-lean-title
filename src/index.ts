@@ -6,8 +6,14 @@ import { openTitleConfigTui } from "./tui.ts";
 /** Automatic LLM calls per session: the first, plus one retry on a later settle if it failed. */
 const MAX_AUTO_ATTEMPTS = 2;
 
+// pi re-evaluates extension modules on reload and session switches, so "once per process" lives on globalThis.
+const SETTINGS_WARNED = Symbol.for("pi-lean-title.settingsErrorWarned");
+const processState = globalThis as { [SETTINGS_WARNED]?: boolean };
+
 interface AttemptResult {
 	title?: string;
+	/** The reason is an unreadable settings.json rather than a failed generation. */
+	settingsError?: boolean;
 	/** User-facing reason when no title was set; prefixed "failed:" for generation errors worth surfacing. */
 	reason?: string;
 }
@@ -29,7 +35,7 @@ export default function (pi: ExtensionAPI) {
 		if (pi.getSessionName()) return { reason: "already named" };
 
 		const config = loadTitleConfig();
-		if (config.settingsError) return { reason: `failed:${config.settingsError}` };
+		if (config.settingsError) return { reason: `failed:${config.settingsError}`, settingsError: true };
 		if (!config.model) return { reason: "no model configured" };
 		if (!config.enabled) return { reason: "disabled" };
 
@@ -60,6 +66,11 @@ export default function (pi: ExtensionAPI) {
 
 	async function autoTitle(ctx: ExtensionContext): Promise<void> {
 		const result = await attempt(ctx, false);
+		if (result.settingsError) {
+			// Every run would hit the same broken file; /title now still reports it each time.
+			if (processState[SETTINGS_WARNED]) return;
+			processState[SETTINGS_WARNED] = true;
+		}
 		if (result.title) notify(ctx, `♪ title -> ${result.title}`, "info");
 		else if (result.reason?.startsWith("failed:")) notify(ctx, `pi-lean-title: ${result.reason.slice("failed:".length)}`, "warning");
 	}
