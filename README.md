@@ -1,4 +1,4 @@
-# pi-title
+# pi-lean-title
 
 Auto-name Pi sessions: one small LLM call names the current session (and therefore
 the terminal tab, which shows `π - <session name> - <folder>`) from the conversation
@@ -49,7 +49,7 @@ Or edit `~/.pi/agent/settings.json` directly:
 ```sh
 pi install ~/piext/pi-title   # local path, loaded in place
 # or, once published:
-pi install npm:pi-title
+pi install npm:pi-lean-title
 ```
 
 ## Development

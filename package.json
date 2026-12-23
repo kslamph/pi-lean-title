@@ -1,8 +1,16 @@
 {
-	"name": "pi-title",
+	"name": "pi-lean-title",
 	"version": "0.1.0",
 	"description": "Auto-name Pi sessions: one small LLM call (user-chosen model) names the session and terminal tab from the conversation topic",
 	"author": "kslamph",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kslamph/pi-lean-title.git"
+	},
+	"homepage": "https://github.com/kslamph/pi-lean-title#readme",
+	"bugs": {
+		"url": "https://github.com/kslamph/pi-lean-title/issues"
+	},
 	"keywords": [
 		"pi-package",
 		"pi",

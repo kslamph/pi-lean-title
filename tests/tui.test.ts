@@ -7,7 +7,7 @@ import { loadTitleConfig, saveTitleConfig } from "../src/config.ts";
 import { formatTitleSettingsRows, openTitleConfigTui } from "../src/tui.ts";
 
 function tmpAgentDir(): string {
-	return fs.mkdtempSync(path.join(os.tmpdir(), "pi-title-tui-"));
+	return fs.mkdtempSync(path.join(os.tmpdir(), "pi-lean-title-tui-"));
 }
 
 interface FakeUi {

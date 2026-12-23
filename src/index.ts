@@ -51,7 +51,7 @@ export default function (pi: ExtensionAPI) {
 	pi.on("agent_settled", async (_event, ctx) => {
 		const result = await attempt(ctx, false);
 		if (result.title) notify(ctx, `♪ title -> ${result.title}`, "info");
-		else if (result.reason?.startsWith("failed:")) notify(ctx, `pi-title: ${result.reason.slice("failed:".length)}`, "warning");
+		else if (result.reason?.startsWith("failed:")) notify(ctx, `pi-lean-title: ${result.reason.slice("failed:".length)}`, "warning");
 	});
 
 	async function generateNowNotify(ctx: ExtensionContext): Promise<void> {
@@ -59,18 +59,18 @@ export default function (pi: ExtensionAPI) {
 		if (result.title) {
 			notify(ctx, `♪ title -> ${result.title}`, "info");
 		} else if (result.reason === "no model configured") {
-			notify(ctx, "pi-title: no model configured — run /title to pick one.", "warning");
+			notify(ctx, "pi-lean-title: no model configured — run /title to pick one.", "warning");
 		} else if (result.reason === "already named") {
-			notify(ctx, `pi-title: session already named "${pi.getSessionName()}" (use /name to change it).`, "info");
+			notify(ctx, `pi-lean-title: session already named "${pi.getSessionName()}" (use /name to change it).`, "info");
 		} else if (result.reason === "no conversation yet") {
-			notify(ctx, "pi-title: no conversation yet — send a prompt first.", "warning");
+			notify(ctx, "pi-lean-title: no conversation yet — send a prompt first.", "warning");
 		} else if (result.reason?.startsWith("failed:")) {
-			notify(ctx, `pi-title: ${result.reason.slice("failed:".length)}`, "warning");
+			notify(ctx, `pi-lean-title: ${result.reason.slice("failed:".length)}`, "warning");
 		}
 	}
 
 	pi.registerCommand("title", {
-		description: "Configure pi-title: title model + prompt-count trigger (no args opens the config TUI; \"now\" generates immediately)",
+		description: "Configure pi-lean-title: title model + prompt-count trigger (no args opens the config TUI; \"now\" generates immediately)",
 		handler: async (args, ctx) => {
 			const trimmed = args.trim();
 			if (trimmed === "now") {

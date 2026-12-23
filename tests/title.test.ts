@@ -7,7 +7,7 @@ import { loadTitleConfig, saveTitleConfig } from "../src/config.ts";
 import { buildTranscript, cleanTitle, countUserPrompts, generateTitle, type SessionEntryLike } from "../src/title.ts";
 
 function tmpAgentDir(): string {
-	return fs.mkdtempSync(path.join(os.tmpdir(), "pi-title-"));
+	return fs.mkdtempSync(path.join(os.tmpdir(), "pi-lean-title-"));
 }
 
 function user(text: string): SessionEntryLike {

@@ -1,7 +1,7 @@
 /** Matches pi-lean-sub: a model thinking level including "off" (pi-ai's own ThinkingLevel excludes "off"). */
 export type ThinkingLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
-/** Effective pi-title config (`title` section of ~/.pi/agent/settings.json). No model => feature off. */
+/** Effective pi-lean-title config (`title` section of ~/.pi/agent/settings.json). No model => feature off. */
 export interface TitleConfig {
 	/** Model spec `provider/modelId`, optionally with a `:thinking` suffix. Undefined = off. */
 	model?: string;

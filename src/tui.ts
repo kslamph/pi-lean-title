@@ -223,7 +223,7 @@ class TitleSettingsPicker implements Component {
 		const boxLine = (text: string) => `${border("│")} ${padRight(truncateToWidth(text, innerW), innerW)} ${border("│")}`;
 
 		this.selectedIdx = this.rows.length > 0 ? Math.max(0, Math.min(this.selectedIdx, this.rows.length - 1)) : 0;
-		const header = this.theme.fg("accent", "Session Title (pi-title)");
+		const header = this.theme.fg("accent", "Session Title (pi-lean-title)");
 		const body = this.rows.map((row, i) => {
 			const prefix = i === this.selectedIdx ? this.theme.fg("accent", "▸ ") : "  ";
 			return `${prefix}${i === this.selectedIdx ? this.theme.fg("accent", row.label) : row.label}`;
