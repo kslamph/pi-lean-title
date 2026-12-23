@@ -114,7 +114,8 @@ export function cleanTitle(raw: string): string | undefined {
 		.replace(/\*\*([^*\n]+)\*\*/g, "$1");
 	const line = text
 		.split("\n")
-		.map((s) => s.trim())
+		// Control characters (C0/C1) would reach the terminal and the session file.
+		.map((s) => s.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").trim())
 		.find(Boolean);
 	if (!line) return undefined;
 	let title = line

@@ -114,6 +114,13 @@ describe("cleanTitle model reply variants", () => {
 	});
 });
 
+describe("cleanTitle control characters", () => {
+	it("strips C0 and C1 characters", () => {
+		assert.equal(cleanTitle("Fix\x1b]0;pwned\x07login"), "Fix ]0;pwned login");
+		assert.equal(cleanTitle("Fix\tlogin\u009b"), "Fix login");
+	});
+});
+
 describe("buildTranscript budget", () => {
 	it("keeps the first prompt and user messages ahead of assistant text, on message boundaries", () => {
 		const entries = [user("original goal")];
