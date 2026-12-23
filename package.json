@@ -1,6 +1,6 @@
 {
 	"name": "pi-lean-title",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Auto-name Pi sessions: one small LLM call (user-chosen model) names the session and terminal tab from the conversation topic",
 	"author": "kslamph",
 	"repository": {
