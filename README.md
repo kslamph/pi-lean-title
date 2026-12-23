@@ -10,15 +10,21 @@ topic, instead of every tab just showing the folder name.
   inert: no LLM calls, titles stay as-is.
 - **Once per session, at a prompt-count trigger.** When a run settles and the
   session has reached the configured number of user prompts (default **3**,
-  configurable **1–10**), the configured model gets the conversation transcript
-  (User/Assistant text only, truncated) and replies with a short title.
-- **Never overwrites.** If the session already has a name (e.g. you ran `/name`),
-  nothing happens. A failed generation is reported once and not retried in that session.
+  configurable **1–10**), the configured model gets the current branch's
+  conversation (User/Assistant text only, truncated; the first prompt is always
+  kept) and replies with a short title in your language.
+- **Doesn't block you.** The call runs in the background with a 30s timeout.
+  Print mode waits for it, so the title is saved before pi exits.
+- **Never overwrites.** If the session already has a name (e.g. you ran `/name`,
+  even while the title was being generated), nothing happens.
+- **One retry.** A failed generation is reported and tried once more after a
+  later prompt.
 - The name is set via `pi.setSessionName()`, so it also labels the session in
   `/resume` instead of the first message.
 
-Cost: at most one small call per session (reasoning defaults to `off`, output
-capped at 512 tokens), and only when a model is configured.
+Cost: normally one small call per session, two if the first fails. Output is
+capped at 512 tokens with reasoning `off` (the default), or 4096 for a model
+that reasons. Nothing is called until a model is configured.
 
 ## Configure
 
@@ -41,6 +47,8 @@ Or edit `~/.pi/agent/settings.json` directly:
 
 - `model` — `provider/modelId` (a `:thinking` suffix like `:low` also works).
   Remove it (or pick “off” in the TUI) to disable the feature.
+- `enabled` — set to `false` to turn titles off but keep the model; picking a
+  model in the TUI turns them on again.
 - `thinking` — reasoning level for the title call; unset means `off`.
 - `afterPrompts` — generate on the Nth user prompt, 1–10, default 3.
 

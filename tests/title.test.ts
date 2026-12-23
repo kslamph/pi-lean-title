@@ -80,6 +80,36 @@ describe("cleanTitle", () => {
 	});
 });
 
+describe("cleanTitle model reply variants", () => {
+	it("strips think blocks, bold markers and CJK wrappers", () => {
+		assert.equal(cleanTitle("**Title:** Fix login"), "Fix login");
+		assert.equal(cleanTitle("**Fix login**"), "Fix login");
+		assert.equal(cleanTitle("Title-case headings fix"), "Title-case headings fix");
+		assert.equal(cleanTitle("<think>\nhmm\n</think>\nFix login"), "Fix login");
+		assert.equal(cleanTitle("<think>never closed"), undefined);
+		assert.equal(cleanTitle("“修复登录跳转”。"), "修复登录跳转");
+		assert.equal(cleanTitle("标题：「修复登录跳转」"), "修复登录跳转");
+	});
+});
+
+describe("buildTranscript budget", () => {
+	it("keeps the first prompt and user messages ahead of assistant text, on message boundaries", () => {
+		const entries = [user("original goal")];
+		for (let i = 0; i < 60; i++) entries.push(assistant("x".repeat(900)), user(`follow-up ${i}`));
+		const lines = buildTranscript(entries).split("\n");
+		assert.equal(lines[0], "User: original goal");
+		assert.equal(lines.filter((l) => l.startsWith("User: ")).length, 61);
+		assert.ok(lines.every((l) => /^(User|Assistant): /.test(l)));
+		assert.ok(lines.join("\n").length <= 6000);
+	});
+
+	it("reduces a skill block to the command and its arguments", () => {
+		const block = `<skill name="ship" location="/s/SKILL.md">\n${"body ".repeat(500)}\n</skill>`;
+		assert.equal(buildTranscript([user(`${block}\n\nfix the login loop`)]), "User: /skill:ship fix the login loop");
+		assert.equal(buildTranscript([user(block)]), "User: /skill:ship");
+	});
+});
+
 describe("countUserPrompts / buildTranscript", () => {
 	it("counts only non-empty user messages", () => {
 		const entries: SessionEntryLike[] = [
@@ -136,6 +166,22 @@ describe("generateTitle", () => {
 		await assert.rejects(
 			generateTitle(ctx as never, { model: "nope/missing", afterPrompts: 3, enabled: true }, "User: hi"),
 			/model not found: nope\/missing/,
+		);
+	});
+
+	it("rejects a reply cut off at the token limit", async () => {
+		const ctx = {
+			modelRegistry: {
+				find: () => fakeModel,
+				getAll: () => [fakeModel],
+				streamSimple: () => ({
+					result: async () => ({ stopReason: "length", content: [{ type: "text", text: "Fix the log" }] }),
+				}),
+			},
+		};
+		await assert.rejects(
+			generateTitle(ctx as never, { model: "cpa/muse-ember-1.1-free", afterPrompts: 3, enabled: true }, "User: hi"),
+			/cut off/,
 		);
 	});
 

@@ -20,4 +20,5 @@ export interface TitleConfigPatch {
 	model?: string;
 	thinking?: ThinkingLevel;
 	afterPrompts?: number;
+	enabled?: boolean;
 }

@@ -164,7 +164,7 @@ export function formatTitleSettingsRows(config: TitleConfig): TitleSettingsRow[]
 	return [
 		{
 			id: "model",
-			label: `Title model: ${config.model ?? "(off — no model configured)"}`,
+			label: `Title model: ${config.model ?? "(off — no model configured)"}${config.model && !config.enabled ? " (disabled)" : ""}`,
 			tip: "Small LLM call that names the session/tab. No model = feature off.",
 		},
 		{
@@ -280,8 +280,9 @@ export async function openTitleConfigTui(
 			} else {
 				const fresh = loadTitleConfig(agentDir);
 				const supported = supportedThinkingLevels(resolveTitleModel(ctx, choice));
-				const patch: { model: string; thinking?: ThinkingLevel } = {
+				const patch = {
 					model: choice,
+					enabled: undefined,
 					// picking a model turns titles on; keep a configured thinking level only when the model supports it
 					thinking: fresh.thinking && supported.includes(fresh.thinking) ? fresh.thinking : undefined,
 				};
